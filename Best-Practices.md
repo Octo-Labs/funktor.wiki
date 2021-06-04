@@ -1,0 +1,1 @@
+TODO - Some notes about small params, idempotency, and thinking about apps differently.
