@@ -1,1 +1,73 @@
-TODO - Describe the architecture of SQS and what not.
+Funktor is a framework for running background job processing in AWS Lambda. Lambda can scale almost
+infinitely almost instantly and you only pay when you code is running. It's perfect for bursty jobs.
+
+Funktor provides Ruby code for pushing jobs onto a queue and for executing the jobs in Lambda. It also
+provides a means to deploy your application and provision AWS resources via Serverless, but Serverless
+is not a requirement for using the basic library code. You could provision the required resouces any
+way that you'd like, and deploy you application by other means.
+
+There are 3 main components to using Funktor:
+* Provisioning SQS queues (and a DynamoDB table, for Funktor Pro)
+* Pushing jobs onto the Incoming Job Queue
+* Executing jobs from one or more work queues
+
+## SQS Queues
+
+Funktor uses an Incoming Job Queue as the single interface to the outside world. When you push a
+job to the Incoming Job Queue it will then distribute the job to the appropriate work queue.
+
+SQS queues allow jobs to be scheduled for up to 15 minutes in the future. Funktor Pro works around
+this limitation by using DynamoDB table to store jobs that are scheduled farther in the future.
+
+### Provisioning queues
+
+The following commands will provision queues for you.
+
+```
+funktor bootstrap my-funktor-app
+cd my-funktor-app
+funktor init
+serverless deploy -v
+```
+
+TODO : Add some details (possibly in another doc) about what is required of these queues and how
+one might go about provisioning them outside of serverless.
+
+## Pushing jobs onto the Incoming Job Queue
+
+To push a job to the queue you can create a simple worker:
+
+```ruby
+class HelloWorker
+  include Funktor::HelloWorker
+
+  def perform(greeting)
+    puts greeting
+  end
+end
+```
+
+And then you can push a job to be performed immediately:
+
+```
+HelloWorker.perform_async("Hello world!")
+```
+
+Or you can schedule a job to run in the future:
+
+```ruby
+HelloWorker.perform_in(5.minutes, "Hello world!")
+```
+
+## Executing jobs
+
+Funktor will provision Lambda funtions for you, and will connect them to your SQS work queues.
+
+This means that you don't need to do anything to get your jobs to run. When a job is pushed to
+a queue AWS will handle pushing that job to Lambda and executing your handler.
+
+If your job raises an error Funktor will automatically retry you job using an exponential backoff
+schedule. (TODO : Link to the doc about retries...)
+
+TODO : Add some details (possibly in another doc) about what is required of these queues and how
+one might go about provisioning them outside of serverless.
