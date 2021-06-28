@@ -59,6 +59,11 @@ Or you can schedule a job to run in the future:
 HelloWorker.perform_in(5.minutes, "Hello world!")
 ```
 
+Note that the arguments passed to your worker will be serialized to JSON before being pushed
+to SQS. This means that your job arguments should be simple data types (numbers, strings,
+boolean, array, hash) and not complex Ruby objects. Complex objects like `Date` or `ActiveRecord`
+models will not work properly.
+
 ## Executing jobs
 
 Funktor will provision Lambda funtions for you, and will connect them to your SQS work queues.
