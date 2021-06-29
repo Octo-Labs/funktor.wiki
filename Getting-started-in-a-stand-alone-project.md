@@ -16,7 +16,7 @@ will live. When you deploy to AWS the stage (dev, staging, production, etc...) w
 about that at this stage.
 
 ```
-funktor init my-funktor-app
+funktor bootstrap my-funktor-app
 ```
 
 The command above will create a file at `my-funktor-app/funktor_init.yml`. You can edit that file to tweak some of the defaults
@@ -31,6 +31,14 @@ funktor init
 ```
 
 This will generate a `serverless.yml` file and a bunch of support files that it uses to provision and configure AWS resources.
+
+Next do a quick `bundle install` to get your apps gems installed from the `Gemfile` and `npm install` to get
+the serverless deployment framekwork all ready to go.
+
+```
+bundle install
+npm install
+```
 
 Now you're ready to deploy your app to the `dev` stage. This is where you can test your code
 running directly on AWS. (Later when you're ready to put your app into production you can deploy to the `production`
