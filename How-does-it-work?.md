@@ -7,21 +7,25 @@ is not a requirement for using the basic library code. You could provision the r
 way that you'd like, and deploy you application by other means.
 
 There are 3 main components to using Funktor:
-* Provisioning SQS queues (and a DynamoDB table, for Funktor Pro)
+* Provisioning SQS queues and a DynamoDB table
 * Pushing jobs onto the Incoming Job Queue
 * Executing jobs from one or more work queues
 
-## SQS Queues
+## SQS & DynamoDB
 
 Funktor uses an Incoming Job Queue as the single interface to the outside world. When you push a
 job to the Incoming Job Queue it will then distribute the job to the appropriate work queue.
 
-SQS queues allow jobs to be scheduled for up to 15 minutes in the future. Funktor Pro works around
+SQS queues allow jobs to be scheduled for up to 15 minutes in the future. Funktor works around
 this limitation by using DynamoDB table to store jobs that are scheduled farther in the future.
 
-### Provisioning queues
+The DynamoDB table is also used to store basic stats about the number of jobs in each possible
+state ('queued', 'processing', etc...), as well as infomation about the current state of each
+job that has yet to complete.
 
-The following commands will provision queues for you.
+### Provisioning queues and tables
+
+The following commands will provision queues and your table for you.
 
 ```
 funktor bootstrap my-funktor-app
@@ -47,7 +51,7 @@ class HelloWorker
 end
 ```
 
-And then you can push a job to be performed immediately:
+And then you can push a job to be performed as soon as possible:
 
 ```
 HelloWorker.perform_async("Hello world!")
@@ -73,6 +77,3 @@ a queue AWS will handle pushing that job to Lambda and executing your handler.
 
 If your job raises an error Funktor will automatically retry you job using an exponential backoff
 schedule. (TODO : Link to the doc about retries...)
-
-TODO : Add some details (possibly in another doc) about what is required of these queues and how
-one might go about provisioning them outside of serverless.
