@@ -16,8 +16,12 @@ There are 3 main components to using Funktor:
 Funktor uses an Incoming Job Queue as the single interface to the outside world. When you push a
 job to the Incoming Job Queue it will then distribute the job to the appropriate work queue.
 
-SQS queues allow jobs to be scheduled for up to 15 minutes in the future. Funktor works around
+SQS queues allow jobs to be scheduled for only up to 15 minutes in the future. Funktor works around
 this limitation by using DynamoDB table to store jobs that are scheduled farther in the future.
+
+A lambda function is executed once per minute that looks for jobs in the DynamoDB table that are
+scheduled to happen in the next couple of minutes and it pushes those jobs onto the appropriate
+work queue where they are executed at the appropriate time.
 
 The DynamoDB table is also used to store basic stats about the number of jobs in each possible
 state ('queued', 'processing', etc...), as well as infomation about the current state of each
